@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Join SyncScreen Room</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0a0a0d;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .card {
+      max-width: 380px;
+      width: 100%;
+      background: #15151b;
+      border: 1px solid #2c2c36;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+    code {
+      display: block;
+      font-size: 22px;
+      letter-spacing: 2px;
+      margin: 12px 0 18px;
+      color: #f5b041;
+    }
+    a, button {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      margin: 8px 0;
+      border-radius: 10px;
+      border: 0;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .primary {
+      background: #f5b041;
+      color: #111111;
+    }
+    .secondary {
+      background: #252530;
+      color: #ffffff;
+    }
+    .status {
+      min-height: 18px;
+      font-size: 13px;
+      color: #b8b8c8;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>SyncScreen Invite</h2>
+    <code id="code">------</code>
+    <a id="openApp" class="primary" href="#">Open in SyncScreen</a>
+    <button id="copyBtn" class="secondary" type="button">Copy Room Code</button>
+    <a id="playLink" class="secondary" href="https://play.google.com/store" rel="noopener noreferrer">Get on Google Play</a>
+    <div id="status" class="status"></div>
+  </div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const raw = (params.get("room") || location.pathname.split("/").pop() || "").toUpperCase();
+    const code = /^[A-Z0-9]{4,12}$/.test(raw) ? raw : "";
+    const codeEl = document.getElementById("code");
+    const openApp = document.getElementById("openApp");
+    const statusEl = document.getElementById("status");
+
+    codeEl.textContent = code || "INVALID";
+
+    if (code) {
+      const target = `syncscreen://room/${encodeURIComponent(code)}`;
+      openApp.href = target;
+      location.replace(target);
+    } else {
+      openApp.style.pointerEvents = "none";
+      openApp.style.opacity = "0.5";
+      statusEl.textContent = "Check the room code in your invite link.";
+    }
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      if (!code) return;
+      try {
+        await navigator.clipboard?.writeText(code);
+        statusEl.textContent = "Room code copied.";
+      } catch {
+        statusEl.textContent = "Copy failed; select the code above.";
+      }
+    });
+  </script>
+</body>
+</html>
